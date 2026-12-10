@@ -1,0 +1,158 @@
+name: Update profile identity
+
+"on":
+  workflow_dispatch:
+  push:
+    paths:
+      - .github/workflows/update-rakib.yml
+
+permissions:
+  contents: write
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install image tools
+        run: python3 -m pip install --quiet pillow rembg onnxruntime
+      - name: Update copied profile for Rakib
+        run: |
+          python3 - <<'PY'
+          import base64, glob, io, os, re
+          from PIL import Image, ImageOps
+          from rembg import new_session, remove
+          P = 'assets/portraits/'
+          sources = {
+              'id': P + 'file_00000000cd748211b2a9dd88eec2142c.png',
+              'avatar': P + 'file_0000000085d08211a83c7562b2127e68.png',
+              'connect': P + 'file_00000000f8748211bce735b646beeed0.png',
+              'hero': P + 'file_00000000a2108211b4929009df90b16d.png',
+          }
+          session = new_session('u2net_human_seg')
+          def cutout(path, out):
+              image = remove(Image.open(path).convert('RGBA'), session=session)
+              bounds = image.getchannel('A').getbbox()
+              if bounds:
+                  image = image.crop(bounds)
+              image.thumbnail((760, 760), Image.LANCZOS)
+              image.save(out, format='PNG', optimize=True)
+              buffer = io.BytesIO()
+              image.save(buffer, format='PNG', optimize=True)
+              return 'data:image/png;base64,' + base64.b64encode(buffer.getvalue()).decode()
+          photos = {name: cutout(path, f'assets/rakib-{name}-nobg.png') for name, path in sources.items()}
+          avatar = ImageOps.fit(Image.open(sources['avatar']).convert('RGB'), (800, 800), centering=(0.5, 0.35))
+          avatar.save('assets/avatar.jpg', format='JPEG', quality=86, optimize=True)
+          replacements = [
+              ('FOUNDER @ OENTRIX', 'CO-FOUNDER @ OENTRIX'),
+              ('Founder @ Oentrix', 'Co-Founder @ Oentrix'),
+              ('FOUNDER / OENTRIX', 'CO-FOUNDER / OENTRIX'),
+              ('Founder & Product Builder', 'Co-Founder @ Oentrix'),
+              ('Founder and Product Builder', 'Co-Founder @ Oentrix'),
+              ('KAWSAR FORAZI', 'MR RAKIBUL KHAN'),
+              ('Kawsar Forazi', 'MR RAKIBUL KHAN'),
+              ('kawsarforazi0', 'mrrakib9x'),
+              ('kawsar_forazi', 'mrrakib9x'),
+              ('mdkawsarforazi', 'mrrakib9x'),
+              ('kawsarforazi', 'mrrakib9x'),
+              ('KAWSAR', 'RAKIBUL'),
+              ('Kawsar', 'Rakibul'),
+              ('FORAZI', 'KHAN'),
+              ('Forazi', 'Khan'),
+              ('KF / BUILDER PASS', 'RK / BUILDER PASS'),
+              ('KF2026', 'RK2026'),
+              ('UG0510', 'MRK-9X'),
+              ('ug0510', 'mrrakib9x'),
+              ('Amazon Operations', 'RTC Operations'),
+              ('Amazon', 'RTC'),
+              ('Bengaluru, India', 'Bangladesh'),
+              ('Bengaluru', 'Bangladesh'),
+              ('Cumilla, Bangladesh', 'Bangladesh'),
+              ('Cumilla', 'Bangladesh'),
+              ('hello@oentrix.com', '@mrrakib9x'),
+              ('OTX-PromptLab', 'LinkToZip'),
+              ('OTX-DesignSystem', 'mrrakib9x'),
+              ('OTX-Workflows', 'Oentrix'),
+              ('OTX-AI-Studio', 'RTC'),
+              ('TypeScript', 'Python'),
+              ('JavaScript', 'Telegram API'),
+              ('HTML5', 'Requests'),
+              ('CSS3', 'BeautifulSoup'),
+              ('React', 'Python Bots'),
+              ('Next.js', 'GitHub'),
+              ('Node.js', 'APIs'),
+              ('Tailwind CSS', 'Markdown'),
+              ('Tailwind', 'Markdown'),
+              ('Figma', 'SVG'),
+          ]
+          def clean(value):
+              for old, new in replacements:
+                  value = value.replace(old, new)
+              value = re.sub(r'facebook\.com/[^"\'<>\s]+', 'facebook.com/mrrakib9x', value)
+              value = re.sub(r'instagram\.com/[^"\'<>\s]+', 'instagram.com/mrrakib9x', value)
+              value = re.sub(r'youtube\.com/@[^"\'<>\s]+', 'youtube.com/@mrrakib9x', value)
+              value = re.sub(r'x\.com/[^"\'<>\s]+', 'x.com/mrrakib9x', value)
+              value = re.sub(r'tiktok\.com/@[^"\'<>\s]+', 'tiktok.com/@mrrakib9x', value)
+              value = re.sub(r'github\.com/[^/"\'<>\s]+', 'github.com/mrrakib9x', value)
+              return value
+          def swap_photo(svg, data):
+              pattern = re.compile(r'<image\b[^>]*>', re.I)
+              def repl(match):
+                  tag = match.group(0)
+                  if 'data:image' not in tag:
+                      return tag
+                  tag = re.sub(r'data:image[^"\']+', data, tag, count=1)
+                  if 'preserveAspectRatio=' in tag:
+                      tag = re.sub(r'preserveAspectRatio="[^"]*"', 'preserveAspectRatio="xMidYMax meet"', tag)
+                  else:
+                      tag = tag.replace('<image', '<image preserveAspectRatio="xMidYMax meet"', 1)
+                  return tag
+              return pattern.sub(repl, svg, count=1)
+          sections = {
+              'assets/hero-v15.svg': photos['hero'],
+              'assets/about-v15.svg': photos['avatar'],
+              'assets/id-dashboard-v15.svg': photos['id'],
+              'assets/connect-v15.svg': photos['connect'],
+          }
+          for path in glob.glob('assets/*-v15.svg'):
+              svg = open(path, encoding='utf-8').read()
+              if path in sections:
+                  svg = swap_photo(svg, sections[path])
+              svg = clean(svg)
+              if 'id-dashboard' in path:
+                  svg = re.sub(r'>\s*6\s*<', '>2<', svg, count=1)
+                  svg = re.sub(r'>\s*15\s*<', '>2<', svg, count=1)
+                  svg = re.sub(r'>\s*210\s*<', '>3<', svg, count=1)
+                  svg = svg.replace('REPO CONTRIB.', 'FOLLOWING')
+              if 'connect' in path:
+                  svg = svg.replace('>Email<', '>Telegram<')
+              if 'hero' in path and ('KAWSAR' in svg.upper() or 'FORAZI' in svg.upper()):
+                  overlay = '<rect x="28" y="262" width="640" height="238" rx="24" fill="#070b16" opacity="0.96"/><text x="45" y="368" font-family="Arial, Helvetica, sans-serif" font-size="86" font-weight="900" fill="#2f7bff">MR RAKIBUL</text><text x="45" y="468" font-family="Arial, Helvetica, sans-serif" font-size="86" font-weight="900" fill="none" stroke="#7db4ff" stroke-width="2">KHAN</text>'
+                  svg = svg.replace('</svg>', overlay + '</svg>')
+              open(path, 'w', encoding='utf-8').write(svg)
+              print(path, 'kawsar', svg.lower().count('kawsar'), 'forazi', svg.lower().count('forazi'))
+          readme = open('README.md', encoding='utf-8').read()
+          readme = clean(readme)
+          projects = '''## PROJECTS\n\n| Project | What it is | Stack |\n|---|---|---|\n| [LinkToZip](https://github.com/mrrakib9x/LinkToZip) | Public Python bot repository | Python / pyTelegramBotAPI |\n| [mrrakib9x](https://github.com/mrrakib9x/mrrakib9x) | This GitHub profile | Markdown / SVG |\n| [Oentrix](https://github.com/oentrix) | Co-Founder @ Oentrix | Organisation |\n\n<br>'''
+          readme = re.sub(r'## PROJECTS.*?<br>', projects, readme, count=1, flags=re.S)
+          readme = readme.replace('alt="TypeScript, JavaScript, HTML, CSS, React, Next.js, Node.js, Tailwind, Figma, Git, GitHub, VS Code"', 'alt="Python, Telegram API, Requests, BeautifulSoup, Git, GitHub"')
+          open('README.md', 'w', encoding='utf-8').write(readme)
+          for pattern in ['assets/*-v7.svg', 'assets/*-v8.svg', 'assets/*-v9.svg', 'assets/*-v10.svg', 'assets/*-v11.svg', 'assets/*-v12.svg', 'assets/*-v13.svg', 'assets/*-v14.svg', 'assets/kawsar-*.png', 'assets/hero.svg', 'assets/about.svg', 'assets/stack.svg', 'assets/id-dashboard.svg', 'assets/connect.svg', 'UPDATE.md']:
+              for path in glob.glob(pattern):
+                  os.remove(path)
+                  print('removed', path)
+          for path in ['.github/workflows/embed-portraits.yml', '.github/workflows/update-rakib.yml']:
+              if os.path.exists(path):
+                  os.remove(path)
+          PY
+      - name: Commit identity update
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "No changes"
+          else
+            git commit -m "Update copied profile for MR RAKIBUL KHAN"
+            git push
+          fi
