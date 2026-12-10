@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="./assets/hero-v15.svg?v=15" width="100%" alt="Hi, I'm MR RAKIBUL KHAN — Founder of Oentrix, Bangladesh. Building websites, AI tools and student utilities." />
+  <img src="./assets/hero-v15.svg?v=15" width="100%" alt="Hi, I'm MR RAKIBUL KHAN — Co-Founder @ Oentrix, Bangladesh. Building websites, AI tools and student utilities." />
 </p>
 
 
@@ -30,7 +30,7 @@
   <a href="https://www.youtube.com/@mrrakib9x"><img src="https://cdn.simpleicons.org/youtube/ff354f" width="38" height="38" alt="YouTube" /></a> &nbsp;
   <a href="https://x.com/mrrakib9x"><img src="https://cdn.simpleicons.org/x/f4f7ff" width="38" height="38" alt="X" /></a> &nbsp;
   <a href="https://www.tiktok.com/@mrrakib9x"><img src="https://cdn.simpleicons.org/tiktok/f4f7ff" width="38" height="38" alt="TikTok" /></a> &nbsp;
-  <a href="mailto:mrrakib9x.biz@gmail.com"><img src="https://cdn.simpleicons.org/gmail/ff354f" width="38" height="38" alt="Email" /></a> &nbsp;
+  <a href="https://t.me/mrrakib9x"><img src="https://cdn.simpleicons.org/gmail/ff354f" width="38" height="38" alt="Telegram @mrrakib9x" /></a> &nbsp;
   <a href="https://oentrix.com/mrrakib9x"><img src="https://cdn.simpleicons.org/googlechrome/247bff" width="38" height="38" alt="Website" /></a>
 </p>
 
@@ -41,7 +41,7 @@
   <a href="https://www.youtube.com/@mrrakib9x">YouTube — @mrrakib9x</a> &nbsp;·&nbsp;
   <a href="https://x.com/mrrakib9x">X — @mrrakib9x</a> &nbsp;·&nbsp;
   <a href="https://www.tiktok.com/@mrrakib9x">TikTok — @mrrakib9x</a> &nbsp;·&nbsp;
-  <a href="mailto:mrrakib9x.biz@gmail.com">Email</a>
+  <a href="https://t.me/mrrakib9x">Email</a>
 </p>
 
 <p align="center"><sub>Building practical web products for businesses and students in Bangladesh.</sub></p>
