@@ -1,0 +1,25 @@
+name: Rename profile assets
+
+"on":
+  push:
+    paths:
+      - .github/workflows/rename-v16.yml
+
+permissions:
+  contents: write
+
+jobs:
+  rename:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Rename assets to v16
+        run: |
+          for f in assets/*-v15.svg; do git mv "$f" "${f/-v15/-v16}"; done
+          sed -i 's/-v15\.svg?v=18/-v16.svg/g' README.md
+          rm .github/workflows/rename-v16.yml
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Rename profile assets to v16"
+          git push
