@@ -1,0 +1,51 @@
+name: fix-portraits-v19
+on:
+  push:
+    paths: ['.github/workflows/fix-portraits-v19.yml']
+permissions:
+  contents: write
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Resize and centre portraits
+        run: |
+          python3 - <<'PY'
+          import re, os
+          jobs={
+           'assets/hero-v18.svg':('assets/hero-v19.svg',0.82,0,6),
+           'assets/about-life-v18.svg':('assets/about-life-v19.svg',0.80,0,-16),
+           'assets/id-dashboard-v18.svg':('assets/id-dashboard-v19.svg',0.74,-10,4),
+           'assets/connect-v18.svg':('assets/connect-v19.svg',0.82,0,4),
+          }
+          def num(tag,k,d=0.0):
+              m=re.search(rf'\b{k}="([\-0-9.]+)"',tag)
+              return float(m.group(1)) if m else d
+          for src,(dst,s,dx,dy) in jobs.items():
+              t=open(src).read()
+              def repl(m):
+                  tag=m.group(0)
+                  w=num(tag,'width'); h=num(tag,'height')
+                  if w<80 or h<80: return tag
+                  x=num(tag,'x'); y=num(tag,'y'); cx=x+w/2; by=y+h
+                  print(src,'image',x,y,w,h, re.search(r'transform="[^"]*"',tag).group(0) if 'transform=' in tag else '')
+                  tr=f'translate({dx} {dy}) translate({cx:.1f} {by:.1f}) scale({s}) translate({-cx:.1f} {-by:.1f})'
+                  if 'transform="' in tag:
+                      tag=re.sub(r'transform="([^"]*)"', lambda mm:'transform="'+mm.group(1)+' '+tr+'"', tag, count=1)
+                  else:
+                      tag=tag.replace('<image','<image transform="'+tr+'"',1)
+                  return tag
+              t2=re.sub(r'<image\b[^>]*?/?>',repl,t)
+              open(dst,'w').write(t2); os.remove(src)
+          r=open('README.md').read()
+          for a,b in [('hero-v18','hero-v19'),('about-life-v18','about-life-v19'),('id-dashboard-v18','id-dashboard-v19'),('connect-v18','connect-v19')]:
+              r=r.replace(a,b)
+          open('README.md','w').write(r)
+          os.remove('.github/workflows/fix-portraits-v19.yml')
+          PY
+          git config user.name github-actions[bot]
+          git config user.email 41898282+github-actions[bot]@users.noreply.github.com
+          git add -A
+          git commit -m 'Centre and resize profile portraits v19'
+          git push
