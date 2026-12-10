@@ -1,0 +1,52 @@
+name: Fix last profile artefacts
+
+"on":
+  push:
+    paths:
+      - .github/workflows/fix-last.yml
+
+permissions:
+  contents: write
+
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Fix Telegram subtitle, label and chip
+        run: |
+          python3 - <<'PY'
+          import glob, os, re
+          import xml.etree.ElementTree as ET
+          for path in glob.glob('assets/*-v17.svg'):
+              value = open(path, encoding='utf-8').read()
+              value = value.replace('mrrakib9x.biz@gmail.com', '@mrrakib9x')
+              value = re.sub(r'filpstudy', 'Oentrix', value, flags=re.I)
+              if 'id-dashboard' in path:
+                  def move_chip(match):
+                      tag = match.group(0)
+                      fill = re.search(r'fill="#([0-9a-fA-F]{6})"', tag)
+                      x = re.search(r'\bx="([0-9.]+)"', tag)
+                      y = re.search(r'\by="([0-9.]+)"', tag)
+                      w = re.search(r'\bwidth="([0-9.]+)"', tag)
+                      if not (fill and x and y and w):
+                          return tag
+                      r, g, b = (int(fill.group(1)[i:i+2], 16) for i in (0, 2, 4))
+                      if r > 170 and g > 110 and b < 120 and 280 < float(x.group(1)) < 520 and 400 < float(y.group(1)) < 650:
+                          print('chip rect', tag)
+                          tag = re.sub(r'\bx="[0-9.]+"', f'x="{float(x.group(1)) + 24:.1f}"', tag, count=1)
+                          tag = re.sub(r'\bwidth="[0-9.]+"', f'width="{float(w.group(1)) * 0.72:.1f}"', tag, count=1)
+                      return tag
+                  value = re.sub(r'<rect\b[^>]*>', move_chip, value)
+              ET.fromstring(value)
+              open(path, 'w', encoding='utf-8').write(value)
+              print(path, 'email left', value.count('mrrakib9x.biz'), 'filpstudy left', value.lower().count('filpstudy'))
+          PY
+          for f in assets/*-v17.svg; do git mv "$f" "${f/-v17/-v18}"; done
+          sed -i 's/-v17\.svg/-v18.svg/g' README.md
+          rm .github/workflows/fix-last.yml
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Fix Telegram subtitle, label and ID chip"
+          git push
