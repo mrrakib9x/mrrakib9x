@@ -1,8 +1,8 @@
 <p align="center">
-  <img src="./assets/hero-v18.svg" width="100%" alt="Hi, I'm MR RAKIBUL KHAN - Co-Founder @ Oentrix, Bangladesh." />
+  <img src="./assets/hero-v19.svg" width="100%" alt="Hi, I'm MR RAKIBUL KHAN - Co-Founder @ Oentrix, Bangladesh." />
 </p>
 
-<img src="./assets/about-life-v18.svg" width="100%" alt="About MR RAKIBUL KHAN" />
+<img src="./assets/about-life-v19.svg" width="100%" alt="About MR RAKIBUL KHAN" />
 
 <img src="./assets/stack-v18.svg" width="100%" alt="My stack: Python, Telegram API, Requests and BeautifulSoup." />
 
@@ -14,9 +14,9 @@
 | [**mrrakib9x**](https://github.com/mrrakib9x/mrrakib9x) | This GitHub profile | Markdown / SVG |
 | [**Oentrix organisation**](https://github.com/oentrix) | Co-Founder @ Oentrix | Organisation |
 
-<img src="./assets/id-dashboard-v18.svg" width="100%" alt="MR RAKIBUL KHAN builder ID and public dashboard." />
+<img src="./assets/id-dashboard-v19.svg" width="100%" alt="MR RAKIBUL KHAN builder ID and public dashboard." />
 
-<img src="./assets/connect-v18.svg" width="100%" alt="Let's build what's next. Connect with MR RAKIBUL KHAN using the links below." />
+<img src="./assets/connect-v19.svg" width="100%" alt="Let's build what's next. Connect with MR RAKIBUL KHAN using the links below." />
 
 <p align="center">
   <a href="https://facebook.com/mrrakib9x"><img src="https://cdn.simpleicons.org/facebook/1877F2" width="42" height="42" alt="Facebook @mrrakib9x" /></a>
